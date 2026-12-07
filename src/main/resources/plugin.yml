@@ -1,0 +1,24 @@
+name: MoBoxGame-Auth-Spigot
+version: 0.1.0-SNAPSHOT
+main: org.moboxmc.MoBoxGame.AuthSpigot.MoBoxGameAuthSpigot
+description: MoBoxGame 登录服未认证玩家限制插件
+author: MoBoxMC
+website: https://github.com/MoBoxMC/MoBoxGame-Auth-Spigot
+depend: [MoBoxGame-Lib]
+
+commands:
+  authspigot:
+    description: MoBoxGame-Auth-Spigot 管理命令
+    usage: /authspigot help
+    permission: moboxgame.authspigot.admin
+
+permissions:
+  moboxgame.authspigot.admin:
+    description: 允许查看 Auth-Spigot 管理帮助
+    default: op
+  moboxgame.authspigot.admin.reload:
+    description: 允许重载 Auth-Spigot 配置
+    default: op
+  moboxgame.authspigot.admin.status:
+    description: 允许查看 Auth-Spigot 运行状态
+    default: op

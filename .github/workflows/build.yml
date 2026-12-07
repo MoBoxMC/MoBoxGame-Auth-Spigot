@@ -1,0 +1,49 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Checkout MoBoxGame-Lib
+        uses: actions/checkout@v4
+        with:
+          repository: MoBoxMC/MoBoxGame-Lib
+          path: .deps/MoBoxGame-Lib
+      - name: Set up JDK 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+          cache: maven
+      - name: Install MoBoxGame-Lib
+        run: |
+          chmod +x .deps/MoBoxGame-Lib/mvnw
+          .deps/MoBoxGame-Lib/mvnw -B -f .deps/MoBoxGame-Lib/pom.xml install -DskipTests
+      - name: Build and test
+        run: |
+          chmod +x mvnw scripts/verify-jar.sh
+          ./mvnw -B clean verify
+      - name: Verify JAR contents
+        run: ./scripts/verify-jar.sh
+      - name: Upload plugin JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: MoBoxGame-Auth-Spigot
+          path: target/MoBoxGame-Auth-Spigot-*.jar
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: target/surefire-reports/
+          if-no-files-found: ignore

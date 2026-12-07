@@ -1,0 +1,59 @@
+# ============================================================
+# MoBoxGame-Auth-Spigot 主配置
+# 只安装登录服；大厅服和游戏服不要安装本插件。
+# 本文件首次启动时释放，后续重载不会覆盖或删除未知配置项。
+# ============================================================
+
+# 配置结构版本。当前只接受 1；高于当前版本会拒绝启动，避免旧代码误读新配置。
+config-version: 1
+
+# 消息文件。只允许填写插件数据目录内的相对文件名。
+messages:
+  file: "messages.yml"
+
+# 未认证限制药水效果。
+effects:
+  # 刷新间隔，单位秒。插件会按此间隔重新施加效果，防止死亡、喝牛奶或计时结束导致提前解除。
+  # 启用任意效果时，该值必须小于最短的效果持续时间。
+  refresh-interval-seconds: 5
+
+  # 失明效果。默认失明 I：amplifier 0 表示 I 级，1 表示 II 级。
+  blindness:
+    enabled: true
+    amplifier: 0
+    # 单次施加持续时间，单位秒。默认一小时，并会按刷新间隔持续续期。
+    duration-seconds: 3600
+
+  # 缓慢效果。默认缓慢 II：amplifier 1 表示 II 级。
+  slowness:
+    enabled: true
+    amplifier: 1
+    # 单次施加持续时间，单位秒。默认一小时，并会按刷新间隔持续续期。
+    duration-seconds: 3600
+
+# 未认证聊天兜底限制。Auth 已在 Bungee 层拦截，本项用于 Spigot 侧再次保护。
+chat:
+  # true 时取消未认证玩家的普通聊天。
+  block-unauthenticated: true
+
+# 未认证命令兜底限制。
+commands:
+  # true 时取消不在白名单中的命令。
+  block-unauthenticated: true
+  # 额外允许的命令根节点，不需要填写斜杠。
+  # 以下四个认证命令始终强制允许，即使从本列表删除也不会失效：
+  # l、login、reg、register。
+  whitelist:
+    - "l"
+    - "login"
+    - "reg"
+    - "register"
+
+# AUTH_SUCCESS 提前解除限制。
+# Auth 在认证成功后、进入大厅路由前，通过当前后端服务器发送 UTF-8 文本：
+# v1|AUTH_SUCCESS|<玩家UUID>
+auth-message:
+  # 是否监听 Auth 的认证状态通知。
+  enabled: true
+  # 必须与 MoBoxGame-Auth 的 integration.auth-state-channel 完全一致。
+  channel: "moboxgame:authstate"

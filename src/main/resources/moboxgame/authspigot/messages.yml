@@ -1,0 +1,40 @@
+# MoBoxGame-Auth-Spigot 默认消息模板
+# 支持 & 颜色代码；新消息统一使用 {name} 命名参数。
+# 本文件首次启动时释放，后续不会覆盖已有文件。
+
+prefix: "&b[MoBoxGame] &r"
+
+general:
+  no-permission: "&c你没有执行这个操作的权限。"
+  unknown-command: "&c未知子命令：&f{command}&c。请使用 &f/authspigot help&c 查看帮助。"
+  reload-success: "&aMoBoxGame-Auth-Spigot 配置与消息已重新加载。"
+  reload-failed: "&c配置重载失败：&f{reason}"
+  internal-error: "&c操作失败，请查看服务端日志。"
+
+restriction:
+  chat-blocked: "&e登录完成前不能发言，请先使用 &f/login &e或 &f/register&e。"
+  command-blocked: "&e登录完成前不能执行 &f/{command}&e。可使用 &f/l&e、&f/login&e、&f/reg&e、&f/register&e。"
+
+admin:
+  header: "&b===== MoBoxGame-Auth-Spigot 管理 ====="
+  help:
+    - "&f/authspigot status &7- 查看运行状态"
+    - "&f/authspigot reload &7- 重载配置与消息"
+  status:
+    - "&7服务器 ID：&f{server}"
+    - "&7插件版本：&f{version} &7| Lib：&f{lib_version} &7| 协议：&f{protocol}"
+    - "&7受限玩家：&f{restricted} &7| 刷新间隔：&f{refresh} 秒"
+    - "&7失明：{blindness} &7| 缓慢：{slowness}"
+    - "&7聊天拦截：{chat} &7| 命令拦截：{commands}"
+    - "&7AUTH_SUCCESS 监听：{auth_message}"
+  enabled: "&a启用"
+  disabled: "&c关闭"
+  effect-enabled: "&a启用（等级 {level}，amplifier {amplifier}）"
+  commands-enabled: "&a启用（白名单 {count} 项）"
+  auth-enabled: "&a启用（通道 {channel}）"
+
+console:
+  starting: "MoBoxGame-Auth-Spigot 已启用，服务器 {server}，刷新间隔 {refresh} 秒"
+  stopped: "MoBoxGame-Auth-Spigot 已停用，已清理在线玩家限制效果"
+  reloaded: "MoBoxGame-Auth-Spigot 配置已重新加载，服务器 {server}"
+  auth-success: "收到可信 AUTH_SUCCESS，已为玩家 {player} 提前解除登录服限制"
