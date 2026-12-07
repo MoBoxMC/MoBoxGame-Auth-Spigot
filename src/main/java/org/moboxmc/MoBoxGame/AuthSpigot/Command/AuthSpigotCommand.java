@@ -84,6 +84,8 @@ public final class AuthSpigotCommand implements CommandExecutor, TabCompleter {
                 "slowness",effectText(messages,settings.getSlowness()),
                 "chat",enabledText(messages,settings.isBlockChat()),
                 "commands",commandsText(messages,settings),
+                "visibility",visibilityText(messages,settings),
+                "damage",enabledText(messages,settings.isDisablePlayerDamage()),
                 "auth_message",authText(messages,settings));
         send(sender,"admin.header",null);
         for (String line : messages.getList("admin.status")) {
@@ -106,6 +108,14 @@ public final class AuthSpigotCommand implements CommandExecutor, TabCompleter {
         }
         return messages.get("admin.commands-enabled",
                 TextUtil.placeholders("count",String.valueOf(settings.getCommandWhitelist().size())));
+    }
+
+    private String visibilityText(MessageService messages, AuthSpigotSettings settings) {
+        if (!settings.isHideOtherPlayers()) {
+            return messages.get("admin.disabled");
+        }
+        return messages.get("admin.visibility-enabled",TextUtil.placeholders(
+                "interval",String.valueOf(settings.getVisibilityRefreshIntervalSeconds())));
     }
 
     private String authText(MessageService messages, AuthSpigotSettings settings) {

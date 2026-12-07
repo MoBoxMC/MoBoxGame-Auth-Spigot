@@ -8,6 +8,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.moboxmc.MoBoxGame.AuthSpigot.Service.RestrictionService;
+import org.moboxmc.MoBoxGame.AuthSpigot.Service.VisibilityService;
 import org.moboxmc.MoBoxGame.Lib.API.LibApi;
 
 /**
@@ -16,15 +17,19 @@ import org.moboxmc.MoBoxGame.Lib.API.LibApi;
 public final class PlayerRestrictionListener implements Listener {
     private final LibApi lib;
     private final RestrictionService restrictionService;
+    private final VisibilityService visibilityService;
 
-    public PlayerRestrictionListener(LibApi lib, RestrictionService restrictionService) {
+    public PlayerRestrictionListener(LibApi lib, RestrictionService restrictionService,
+                                     VisibilityService visibilityService) {
         this.lib = lib;
         this.restrictionService = restrictionService;
+        this.visibilityService = visibilityService;
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerJoin(PlayerJoinEvent event) {
         restrictionService.restrict(event.getPlayer());
+        visibilityService.applyForJoin(event.getPlayer());
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -39,6 +44,7 @@ public final class PlayerRestrictionListener implements Listener {
             @Override
             public void run() {
                 restrictionService.refresh(player);
+                visibilityService.applyAll();
             }
         },50L);
     }

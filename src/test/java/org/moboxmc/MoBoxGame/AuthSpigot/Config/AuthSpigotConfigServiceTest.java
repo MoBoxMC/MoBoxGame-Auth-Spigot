@@ -43,6 +43,8 @@ public class AuthSpigotConfigServiceTest {
         assertEquals(1,service.getConfig().getInt("config-version",-1));
         assertEquals("moboxgame:authstate",
                 service.getConfig().getString("auth-message.channel",""));
+        assertTrue(service.getConfig().getBoolean("visibility.hide-other-players",false));
+        assertTrue(service.getConfig().getBoolean("damage.disable-player-damage",false));
         assertEquals("&b[MoBoxGame] &r",service.getMessages().getString("prefix",""));
     }
 

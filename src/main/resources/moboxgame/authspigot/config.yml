@@ -31,6 +31,20 @@ effects:
     # 单次施加持续时间，单位秒。默认一小时，并会按刷新间隔持续续期。
     duration-seconds: 3600
 
+# 登录服玩家可见性。
+visibility:
+  # true 时让所有在线玩家互相隐藏，确保登录服看不到其他玩家实体。
+  # Spigot 1.8 的 hidePlayer 也会影响 Tab 显示；Login 不安装 Tab/Sidebar，接受该行为。
+  hide-other-players: true
+  # 重新应用玩家互隐的间隔，单位秒。
+  refresh-interval-seconds: 5
+
+# 玩家伤害兜底。生产端仍应设置服务端 pvp=false。
+damage:
+  # true 时取消玩家对玩家的近战伤害和玩家发射弹射物造成的玩家伤害。
+  # 环境伤害、怪物伤害和坠落等非玩家来源不在此项处理范围内。
+  disable-player-damage: true
+
 # 未认证聊天兜底限制。Auth 已在 Bungee 层拦截，本项用于 Spigot 侧再次保护。
 chat:
   # true 时取消未认证玩家的普通聊天。

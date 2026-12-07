@@ -23,15 +23,18 @@ admin:
   status:
     - "&7服务器 ID：&f{server}"
     - "&7插件版本：&f{version} &7| Lib：&f{lib_version} &7| 协议：&f{protocol}"
-    - "&7受限玩家：&f{restricted} &7| 刷新间隔：&f{refresh} 秒"
+    - "&7受限玩家：&f{restricted} &7| 效果刷新：&f{refresh} 秒"
     - "&7失明：{blindness} &7| 缓慢：{slowness}"
     - "&7聊天拦截：{chat} &7| 命令拦截：{commands}"
+    - "&7玩家互隐：{visibility} &7| 玩家伤害：{damage}"
     - "&7AUTH_SUCCESS 监听：{auth_message}"
   enabled: "&a启用"
   disabled: "&c关闭"
   effect-enabled: "&a启用（等级 {level}，amplifier {amplifier}）"
   commands-enabled: "&a启用（白名单 {count} 项）"
   auth-enabled: "&a启用（通道 {channel}）"
+  visibility-enabled: "&a启用（每 {interval} 秒刷新，Tab 同步隐藏）"
+  damage-enabled: "&a启用（仅玩家来源伤害）"
 
 console:
   starting: "MoBoxGame-Auth-Spigot 已启用，服务器 {server}，刷新间隔 {refresh} 秒"

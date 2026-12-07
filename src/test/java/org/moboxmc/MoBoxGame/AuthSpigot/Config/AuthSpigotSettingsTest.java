@@ -30,6 +30,9 @@ public class AuthSpigotSettingsTest {
         assertTrue(settings.getSlowness().isEnabled());
         assertEquals(1,settings.getSlowness().getAmplifier());
         assertEquals(5L,settings.getRefreshIntervalSeconds());
+        assertTrue(settings.isHideOtherPlayers());
+        assertEquals(5L,settings.getVisibilityRefreshIntervalSeconds());
+        assertTrue(settings.isDisablePlayerDamage());
         assertTrue(settings.isBlockChat());
         assertTrue(settings.isBlockCommands());
         assertTrue(settings.getCommandWhitelist().isAllowed("/login"));
@@ -38,6 +41,32 @@ public class AuthSpigotSettingsTest {
         assertEquals("moboxgame:authstate",settings.getAuthMessageChannel());
     }
 
+    @Test
+    public void loadsVisibilityAndDamageOverrides() {
+        Map<String,Object> root = baseConfig();
+        Map<String,Object> visibility = new LinkedHashMap<String,Object>();
+        visibility.put("hide-other-players",Boolean.FALSE);
+        visibility.put("refresh-interval-seconds",Long.valueOf(9L));
+        root.put("visibility",visibility);
+        Map<String,Object> damage = new LinkedHashMap<String,Object>();
+        damage.put("disable-player-damage",Boolean.FALSE);
+        root.put("damage",damage);
+
+        AuthSpigotSettings settings = AuthSpigotSettings.load(new MapConfig(root));
+
+        assertFalse(settings.isHideOtherPlayers());
+        assertEquals(9L,settings.getVisibilityRefreshIntervalSeconds());
+        assertFalse(settings.isDisablePlayerDamage());
+    }
+
+    @Test(expected = ConfigException.class)
+    public void rejectsInvalidVisibilityRefreshInterval() {
+        Map<String,Object> root = baseConfig();
+        Map<String,Object> visibility = new LinkedHashMap<String,Object>();
+        visibility.put("refresh-interval-seconds",Long.valueOf(0L));
+        root.put("visibility",visibility);
+        AuthSpigotSettings.load(new MapConfig(root));
+    }
     @Test(expected = ConfigException.class)
     public void rejectsFutureConfigVersion() {
         Map<String,Object> root = new LinkedHashMap<String,Object>();

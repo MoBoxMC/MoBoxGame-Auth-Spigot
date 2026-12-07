@@ -18,6 +18,9 @@ public final class AuthSpigotSettings {
     private final long refreshIntervalSeconds;
     private final EffectDefinition blindness;
     private final EffectDefinition slowness;
+    private final boolean hideOtherPlayers;
+    private final long visibilityRefreshIntervalSeconds;
+    private final boolean disablePlayerDamage;
     private final boolean blockChat;
     private final boolean blockCommands;
     private final CommandWhitelist commandWhitelist;
@@ -26,6 +29,8 @@ public final class AuthSpigotSettings {
 
     private AuthSpigotSettings(int configVersion, long refreshIntervalSeconds,
                                EffectDefinition blindness, EffectDefinition slowness,
+                               boolean hideOtherPlayers, long visibilityRefreshIntervalSeconds,
+                               boolean disablePlayerDamage,
                                boolean blockChat, boolean blockCommands,
                                CommandWhitelist commandWhitelist,
                                boolean authMessageEnabled, String authMessageChannel) {
@@ -33,6 +38,9 @@ public final class AuthSpigotSettings {
         this.refreshIntervalSeconds = refreshIntervalSeconds;
         this.blindness = blindness;
         this.slowness = slowness;
+        this.hideOtherPlayers = hideOtherPlayers;
+        this.visibilityRefreshIntervalSeconds = visibilityRefreshIntervalSeconds;
+        this.disablePlayerDamage = disablePlayerDamage;
         this.blockChat = blockChat;
         this.blockCommands = blockCommands;
         this.commandWhitelist = commandWhitelist;
@@ -72,6 +80,13 @@ public final class AuthSpigotSettings {
             }
         }
 
+        boolean hideOtherPlayers = config.getBoolean("visibility.hide-other-players",true);
+        long visibilityRefreshSeconds = config.getLong("visibility.refresh-interval-seconds",5L);
+        if (visibilityRefreshSeconds <= 0L) {
+            throw new ConfigException("visibility.refresh-interval-seconds 必须大于 0");
+        }
+        boolean disablePlayerDamage = config.getBoolean("damage.disable-player-damage",true);
+
         boolean blockChat = config.getBoolean("chat.block-unauthenticated",true);
         boolean blockCommands = config.getBoolean("commands.block-unauthenticated",true);
         List<String> configuredWhitelist = config.getStringList("commands.whitelist");
@@ -83,6 +98,7 @@ public final class AuthSpigotSettings {
             throw new ConfigException("auth-message.channel 必须使用 namespace:channel 格式");
         }
         return new AuthSpigotSettings(version,refreshSeconds,blindness,slowness,
+                hideOtherPlayers,visibilityRefreshSeconds,disablePlayerDamage,
                 blockChat,blockCommands,whitelist,authMessageEnabled,authChannel);
     }
 
@@ -126,6 +142,22 @@ public final class AuthSpigotSettings {
 
     public EffectDefinition getSlowness() {
         return slowness;
+    }
+
+    public boolean isHideOtherPlayers() {
+        return hideOtherPlayers;
+    }
+
+    public long getVisibilityRefreshIntervalSeconds() {
+        return visibilityRefreshIntervalSeconds;
+    }
+
+    public long getVisibilityRefreshIntervalMillis() {
+        return visibilityRefreshIntervalSeconds * 1000L;
+    }
+
+    public boolean isDisablePlayerDamage() {
+        return disablePlayerDamage;
     }
 
     public boolean isBlockChat() {

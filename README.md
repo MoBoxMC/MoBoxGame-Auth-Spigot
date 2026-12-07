@@ -2,7 +2,7 @@
 
 MoBoxGame-Auth-Spigot 是登录服专用伴随插件，为 BungeeCord 侧的 MoBoxGame-Auth 提供 Spigot 层兜底限制。
 
-玩家进入登录服后会获得失明和缓慢效果，并在登录完成前无法普通聊天或执行非白名单命令。收到 Auth 的登录成功通知后，插件会立即移除效果并解除聊天、命令限制；玩家离开登录服后，本地效果也会随会话消失。
+玩家进入登录服后会获得失明和缓慢效果，与其他玩家互相隐藏，并在登录完成前无法普通聊天或执行非白名单命令。收到 Auth 的登录成功通知后，插件会立即移除效果并解除聊天、命令限制；玩家离开登录服后，本地效果与互隐状态也会随会话消失。
 
 ## 适用范围
 
@@ -23,7 +23,7 @@ MoBoxGame-Auth-Spigot 是登录服专用伴随插件，为 BungeeCord 侧的 MoB
 4. 确认 `auth-message.channel` 与 Auth 的 `integration.auth-state-channel` 完全一致。
 5. 修改配置后执行 `/authspigot reload`，或重启登录服。
 
-首次释放后，插件不会覆盖已有配置和消息文件，也不会删除你额外添加的配置项。
+首次释放后，插件不会覆盖已有配置和消息文件，也不会删除你额外添加的配置项。升级已有登录服时，新增配置键不会自动写入旧 `config.yml`；缺失键按内置默认值运行，需要自定义时请手动补充对应键。
 
 ## 配置
 
@@ -43,6 +43,22 @@ MoBoxGame-Auth-Spigot 是登录服专用伴随插件，为 BungeeCord 侧的 MoB
 
 启用任意效果时，刷新间隔必须小于最短效果持续时间。效果会在玩家重生、喝牛奶或被其他方式清除后自动补回。
 
+### 玩家可见性
+
+| 配置项 | 默认值 | 说明 |
+|---|---:|---|
+| `visibility.hide-other-players` | `true` | 登录服内所有玩家互相隐藏 |
+| `visibility.refresh-interval-seconds` | `5` | 重新应用玩家互隐的间隔，单位秒 |
+
+玩家加入时会立即对在线玩家执行双向隐藏，并定时重新应用。Spigot 1.8 的 `hidePlayer` 会同时影响 Tab 显示；Login 不安装 Tab/Sidebar 插件，因此接受该行为。玩家转服离开 Login 后互隐状态自然结束。
+
+### 玩家伤害兜底
+
+| 配置项 | 默认值 | 说明 |
+|---|---:|---|
+| `damage.disable-player-damage` | `true` | 取消玩家对玩家的近战与弹射物伤害 |
+
+该项只处理玩家来源伤害；环境伤害、怪物伤害和坠落等仍由服务端原规则决定。生产环境仍应配置 `pvp=false`。
 ### 聊天与命令
 
 | 配置项 | 默认值 | 说明 |
@@ -71,7 +87,7 @@ MoBoxGame-Auth-Spigot 是登录服专用伴随插件，为 BungeeCord 侧的 MoB
 | 命令 | 说明 |
 |---|---|
 | `/authspigot help` | 查看管理帮助 |
-| `/authspigot status` | 查看限制状态、效果配置和 Auth 通知监听状态 |
+| `/authspigot status` | 查看限制、玩家互隐、伤害兜底和 Auth 通知状态 |
 | `/authspigot reload` | 重载配置与消息，并应用新的效果设置 |
 
 ## 权限
@@ -94,6 +110,13 @@ MoBoxGame-Auth-Spigot 是登录服专用伴随插件，为 BungeeCord 侧的 MoB
 
 下一次刷新会自动补回。若希望更快恢复，可减小 `effects.refresh-interval-seconds`，同时确保它小于效果持续时间。
 
+### 玩家在登录服看不到其他人或 Tab 列表不完整
+
+这是 `visibility.hide-other-players` 的预期效果。Spigot 1.8 的 `hidePlayer` 会同步影响实体和 Tab。Login 不安装 Tab/Sidebar 插件，因此不需要恢复 Tab；玩家进入大厅后会重新建立正常可见状态。
+
+### 登录服玩家仍能互相造成伤害
+
+确认 `damage.disable-player-damage` 为 `true`，并执行 `/authspigot status` 查看状态。该项只兜底玩家对玩家的近战和弹射物伤害，生产环境仍应设置 `pvp=false`。
 ### 登录完成后药水没有立即解除
 
 确认：

@@ -6,9 +6,11 @@ import org.moboxmc.MoBoxGame.AuthSpigot.Command.AuthSpigotCommand;
 import org.moboxmc.MoBoxGame.AuthSpigot.Config.AuthSpigotConfigService;
 import org.moboxmc.MoBoxGame.AuthSpigot.Config.AuthSpigotSettings;
 import org.moboxmc.MoBoxGame.AuthSpigot.Listener.ChatCommandListener;
+import org.moboxmc.MoBoxGame.AuthSpigot.Listener.PlayerDamageListener;
 import org.moboxmc.MoBoxGame.AuthSpigot.Listener.PlayerRestrictionListener;
 import org.moboxmc.MoBoxGame.AuthSpigot.Network.AuthStateListener;
 import org.moboxmc.MoBoxGame.AuthSpigot.Service.RestrictionService;
+import org.moboxmc.MoBoxGame.AuthSpigot.Service.VisibilityService;
 import org.moboxmc.MoBoxGame.AuthSpigot.Util.TextUtil;
 import org.moboxmc.MoBoxGame.Lib.API.LibApi;
 import org.moboxmc.MoBoxGame.Lib.Message.MessageService;
@@ -30,9 +32,11 @@ public final class MoBoxGameAuthSpigot extends JavaPlugin {
     private volatile AuthSpigotSettings settings;
     private volatile MessageService messages;
     private RestrictionService restrictionService;
+    private VisibilityService visibilityService;
     private AuthStateListener authStateListener;
     private String registeredAuthChannel;
     private LibTask refreshTask;
+    private LibTask visibilityTask;
     private volatile String lastReloadError = "";
 
     @Override
@@ -53,10 +57,12 @@ public final class MoBoxGameAuthSpigot extends JavaPlugin {
             logger = lib.getPlatform().getLogger();
 
             restrictionService = new RestrictionService(settings);
+            visibilityService = new VisibilityService(settings);
             registerListenersAndCommand();
             authStateListener = new AuthStateListener(this);
             syncAuthStateChannel();
             startRefreshTask();
+            startVisibilityTask();
             logMessage("console.starting",TextUtil.placeholders(
                     "server",lib.getServerId(),
                     "refresh",String.valueOf(settings.getRefreshIntervalSeconds())));
@@ -76,9 +82,16 @@ public final class MoBoxGameAuthSpigot extends JavaPlugin {
             refreshTask.cancel();
             refreshTask = null;
         }
+        if (visibilityTask != null) {
+            visibilityTask.cancel();
+            visibilityTask = null;
+        }
         if (lib != null && registeredAuthChannel != null) {
             lib.getPlatform().getMessenger().unregisterIncoming(registeredAuthChannel);
             registeredAuthChannel = null;
+        }
+        if (visibilityService != null) {
+            visibilityService.shutdown();
         }
         if (restrictionService != null) {
             restrictionService.shutdown();
@@ -101,8 +114,10 @@ public final class MoBoxGameAuthSpigot extends JavaPlugin {
             settings = candidateSettings;
             messages = candidateMessages;
             restrictionService.reload(candidateSettings);
+            visibilityService.reload(candidateSettings);
             syncAuthStateChannel();
             startRefreshTask();
+            startVisibilityTask();
             lastReloadError = "";
             logMessage("console.reloaded",TextUtil.placeholders("server",lib.getServerId()));
             return true;
@@ -117,7 +132,9 @@ public final class MoBoxGameAuthSpigot extends JavaPlugin {
 
     private void registerListenersAndCommand() {
         getServer().getPluginManager().registerEvents(
-                new PlayerRestrictionListener(lib,restrictionService),this);
+                new PlayerRestrictionListener(lib,restrictionService,visibilityService),this);
+        getServer().getPluginManager().registerEvents(
+                new PlayerDamageListener(this),this);
         getServer().getPluginManager().registerEvents(
                 new ChatCommandListener(this,restrictionService),this);
         AuthSpigotCommand executor = new AuthSpigotCommand(this);
@@ -151,6 +168,19 @@ public final class MoBoxGameAuthSpigot extends JavaPlugin {
             @Override
             public void run() {
                 restrictionService.refreshAll();
+            }
+        },intervalMillis,intervalMillis);
+    }
+
+    private void startVisibilityTask() {
+        if (visibilityTask != null) {
+            visibilityTask.cancel();
+        }
+        final long intervalMillis = settings.getVisibilityRefreshIntervalMillis();
+        visibilityTask = lib.getPlatform().getScheduler().runSyncTimer(new Runnable() {
+            @Override
+            public void run() {
+                visibilityService.applyAll();
             }
         },intervalMillis,intervalMillis);
     }
