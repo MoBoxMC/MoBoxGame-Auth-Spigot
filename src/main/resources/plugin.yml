@@ -1,5 +1,5 @@
 name: MoBoxGame-Auth-Spigot
-version: 0.1.0-SNAPSHOT
+version: 0.1.1-SNAPSHOT
 main: org.moboxmc.MoBoxGame.AuthSpigot.MoBoxGameAuthSpigot
 description: MoBoxGame 登录服未认证玩家限制插件
 author: MoBoxMC

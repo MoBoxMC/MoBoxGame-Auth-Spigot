@@ -3,7 +3,7 @@ package org.moboxmc.MoBoxGame.AuthSpigot.Config;
 import org.junit.Test;
 import org.moboxmc.MoBoxGame.Lib.Config.ConfigException;
 import org.moboxmc.MoBoxGame.Lib.Config.MapConfig;
-import org.moboxmc.MoBoxGame.Lib.Config.YamlConfigService;
+import org.moboxmc.MoBoxGame.AuthSpigot.MoBoxGameAuthSpigot;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -20,8 +20,8 @@ public class AuthSpigotSettingsTest {
     @Test
     public void loadsBundledTemplate() throws Exception {
         Path dataDirectory = Files.createTempDirectory("moboxgame-auth-spigot-config-test");
-        YamlConfigService service = new YamlConfigService(dataDirectory,
-                "moboxgame/authspigot/config.yml","moboxgame/authspigot/messages.yml");
+        AuthSpigotConfigService service = new AuthSpigotConfigService(
+                MoBoxGameAuthSpigot.class,dataDirectory);
         AuthSpigotSettings settings = AuthSpigotSettings.load(service.getConfig());
 
         assertEquals(1,settings.getConfigVersion());
@@ -55,8 +55,8 @@ public class AuthSpigotSettingsTest {
     @Test
     public void keepsUnknownKeysWhenReloading() throws Exception {
         Path dataDirectory = Files.createTempDirectory("moboxgame-auth-spigot-unknown-test");
-        YamlConfigService service = new YamlConfigService(dataDirectory,
-                "moboxgame/authspigot/config.yml","moboxgame/authspigot/messages.yml");
+        AuthSpigotConfigService service = new AuthSpigotConfigService(
+                MoBoxGameAuthSpigot.class,dataDirectory);
         Path configPath = dataDirectory.resolve("config.yml");
         String custom = "\n# 用户自定义配置\ncustom-unknown-key: \"keep-me\"\n";
         Files.write(configPath,custom.getBytes(StandardCharsets.UTF_8),StandardOpenOption.APPEND);

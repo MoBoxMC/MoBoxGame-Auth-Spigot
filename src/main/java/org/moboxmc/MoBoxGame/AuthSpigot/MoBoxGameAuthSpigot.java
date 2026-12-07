@@ -3,6 +3,7 @@ package org.moboxmc.MoBoxGame.AuthSpigot;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.moboxmc.MoBoxGame.AuthSpigot.Command.AuthSpigotCommand;
+import org.moboxmc.MoBoxGame.AuthSpigot.Config.AuthSpigotConfigService;
 import org.moboxmc.MoBoxGame.AuthSpigot.Config.AuthSpigotSettings;
 import org.moboxmc.MoBoxGame.AuthSpigot.Listener.ChatCommandListener;
 import org.moboxmc.MoBoxGame.AuthSpigot.Listener.PlayerRestrictionListener;
@@ -10,7 +11,6 @@ import org.moboxmc.MoBoxGame.AuthSpigot.Network.AuthStateListener;
 import org.moboxmc.MoBoxGame.AuthSpigot.Service.RestrictionService;
 import org.moboxmc.MoBoxGame.AuthSpigot.Util.TextUtil;
 import org.moboxmc.MoBoxGame.Lib.API.LibApi;
-import org.moboxmc.MoBoxGame.Lib.Config.YamlConfigService;
 import org.moboxmc.MoBoxGame.Lib.Message.MessageService;
 import org.moboxmc.MoBoxGame.Lib.Message.YamlMessageService;
 import org.moboxmc.MoBoxGame.Lib.Platform.LibLogger;
@@ -25,9 +25,6 @@ import java.util.logging.Level;
  * 只安装在登录服，为 Auth 的 Bungee 登录流程提供 Spigot 侧药水、聊天和命令兜底。
  */
 public final class MoBoxGameAuthSpigot extends JavaPlugin {
-    private static final String CONFIG_RESOURCE = "moboxgame/authspigot/config.yml";
-    private static final String MESSAGES_RESOURCE = "moboxgame/authspigot/messages.yml";
-
     private LibApi lib;
     private LibLogger logger;
     private volatile AuthSpigotSettings settings;
@@ -44,8 +41,8 @@ public final class MoBoxGameAuthSpigot extends JavaPlugin {
             if (!getDataFolder().exists() && !getDataFolder().mkdirs()) {
                 throw new IllegalStateException("无法创建插件数据目录：" + getDataFolder());
             }
-            YamlConfigService configService = new YamlConfigService(getDataFolder().toPath(),
-                    CONFIG_RESOURCE,MESSAGES_RESOURCE);
+            AuthSpigotConfigService configService = new AuthSpigotConfigService(
+                    getClass(),getDataFolder().toPath());
             settings = AuthSpigotSettings.load(configService.getConfig());
             messages = new YamlMessageService(configService.getMessages());
 
@@ -96,8 +93,8 @@ public final class MoBoxGameAuthSpigot extends JavaPlugin {
      */
     public boolean reloadPlugin() {
         try {
-            YamlConfigService candidateService = new YamlConfigService(getDataFolder().toPath(),
-                    CONFIG_RESOURCE,MESSAGES_RESOURCE);
+            AuthSpigotConfigService candidateService = new AuthSpigotConfigService(
+                    getClass(),getDataFolder().toPath());
             AuthSpigotSettings candidateSettings = AuthSpigotSettings.load(candidateService.getConfig());
             MessageService candidateMessages = new YamlMessageService(candidateService.getMessages());
 

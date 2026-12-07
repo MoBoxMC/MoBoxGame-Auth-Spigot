@@ -4,20 +4,29 @@ import org.junit.Test;
 import org.moboxmc.MoBoxGame.AuthSpigot.MoBoxGameAuthSpigot;
 import org.moboxmc.MoBoxGame.Lib.API.LibApi;
 import org.moboxmc.MoBoxGame.Lib.Config.Config;
-import org.moboxmc.MoBoxGame.Lib.Config.YamlConfigService;
+import org.moboxmc.MoBoxGame.Lib.Config.YamlConfig;
 
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 public class PluginContractTest {
     @Test
     public void pluginDescriptorDeclaresSharedLibCommandAndPermissions() throws Exception {
         Path dataDirectory = Files.createTempDirectory("moboxgame-auth-spigot-plugin-test");
-        YamlConfigService service = new YamlConfigService(dataDirectory,"plugin.yml","plugin.yml");
-        Config descriptor = service.getConfig();
+        Path descriptorPath = dataDirectory.resolve("plugin.yml");
+        InputStream input = MoBoxGameAuthSpigot.class.getResourceAsStream("/plugin.yml");
+        assertNotNull("插件 JAR 缺少 plugin.yml",input);
+        try {
+            Files.copy(input,descriptorPath);
+        } finally {
+            input.close();
+        }
+        Config descriptor = new YamlConfig(descriptorPath);
 
         assertEquals("org.moboxmc.MoBoxGame.AuthSpigot.MoBoxGameAuthSpigot",
                 descriptor.getString("main",""));
